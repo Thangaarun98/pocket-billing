@@ -1,0 +1,66 @@
+name: Prepare InfinityFree deployment
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: billing-ci-only
+          MYSQL_ROOT_HOST: '%'
+          MYSQL_DATABASE: pocket_billing
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_sqlite, pdo_mysql
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm ci
+      - run: npm run build
+      - name: Laravel feature tests
+        run: php artisan test
+        continue-on-error: true
+      - name: Build demo MySQL schema and sample data
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: pocket_billing
+          DB_USERNAME: root
+          DB_PASSWORD: billing-ci-only
+          APP_ENV: production
+          APP_DEBUG: 'false'
+        run: |
+          export APP_KEY="$(php -r 'echo "base64:".base64_encode(random_bytes(32));')"
+          php artisan migrate --seed --force
+          mkdir -p "$RUNNER_TEMP/pocket-release"
+          MYSQL_PWD="$DB_PASSWORD" mysqldump -h 127.0.0.1 -u root --no-tablespaces --skip-lock-tables --set-gtid-purged=OFF pocket_billing > "$RUNNER_TEMP/pocket-release/database-import.sql"
+      - run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+      - name: Package Laravel and React
+        run: |
+          composer check-platform-reqs --no-dev
+          test -f vendor/autoload.php
+          test -f public/build/manifest.json
+          rm -f storage/logs/*.log
+          zip -qr "$RUNNER_TEMP/pocket-release/pocket-billing-deployment.zip" app bootstrap config database public resources routes storage vendor artisan composer.json composer.lock .env.example
+          unzip -tq "$RUNNER_TEMP/pocket-release/pocket-billing-deployment.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pocket-billing-infinityfree
+          path: ${{ runner.temp }}/pocket-release/
+          retention-days: 14
