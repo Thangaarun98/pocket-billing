@@ -33,7 +33,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Laravel feature tests
-        run: php artisan test
+        run: vendor/bin/phpunit
         continue-on-error: true
       - name: Build demo MySQL schema and sample data
         env:
