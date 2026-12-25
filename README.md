@@ -52,19 +52,16 @@ To work on the frontend with hot reload, use npm run dev in a separate terminal 
 
 ## Test
 
-Run composer test after installing dependencies. Tests use an in-memory SQLite database and cover authentication, new products, stock adjustments, invoice totals, stock decrement, rollback on insufficient stock and reports. A GitHub Actions workflow is included. The React production build and browser smoke test (with mocked API responses) passed. PHP source syntax was checked with a parser. The Laravel feature tests and MySQL integration have not been executed in the source-generation environment because PHP and MySQL were not installed there.
+Run composer test after installing dependencies. Tests use an in-memory SQLite database and cover authentication, new products, stock adjustments, invoice totals, stock decrement, rollback on insufficient stock and reports. An optional continuous-integration workflow is included in the downloadable source archive; it is not enabled on this repository. The React production build and browser smoke test (with mocked API responses) passed. PHP source syntax was checked with a parser. The Laravel feature tests and MySQL integration have not been executed in the source-generation environment because PHP and MySQL were not installed there.
 
-## Publish to GitHub
+## Clone or download
 
-Create a **new** public repository named pocket-billing under your own account. Do not choose an existing repository. From the extracted project folder (after reviewing the files), use:
+Clone this repository to get the Laravel and React source files:
 
-    git init -b main
-    git add .
-    git commit -m "Initial billing and inventory application"
-    gh auth login
-    gh repo create Thangaarun98/pocket-billing --public --source=. --remote=origin --push
+    git clone https://github.com/Thangaarun98/pocket-billing.git
+    cd pocket-billing
 
-Alternatively create the empty repository through https://github.com/new and push via Git using its provided instructions. GitHub CLI commands require the GitHub CLI and your own account authentication. Never add .env, vendor or node_modules to Git.
+Alternatively, download [the complete source archive](./pocket-billing-source.zip) and extract it before following local setup. The archive includes prebuilt frontend assets and an optional CI workflow. Never commit your private .env, vendor or node_modules directories.
 
 ## Free portfolio hosting: alwaysdata
 
