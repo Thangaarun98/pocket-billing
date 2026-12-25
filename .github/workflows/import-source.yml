@@ -1,0 +1,33 @@
+name: One-time Pocket Billing import
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  import:
+    if: github.repository == 'Thangaarun98/pocket-billing' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract and commit approved project files
+        run: |
+          set -euo pipefail
+          staging=$(mktemp -d)
+          unzip -q pocket-billing-source.zip -d "$staging"
+          source="$staging/pocket-billing"
+          test -f "$source/app/Http/Controllers/BillingController.php"
+          test -f "$source/resources/js/app.jsx"
+          for folder in app bootstrap config database public resources routes storage tests; do
+            cp -a "$source/$folder" .
+          done
+          rm -rf public/build
+          chmod +x artisan
+          git add app bootstrap config database public resources routes storage tests artisan
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --cached --quiet; then
+            git commit -m 'Import complete Laravel React billing source'
+            git push origin HEAD:main
+          fi
