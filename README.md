@@ -1,5 +1,13 @@
 # Pocket Billing
 
+## Live Demo
+
+- **Website:** [https://pocket-billing.site.je/](https://pocket-billing.site.je/)
+- **Demo access password:** `wFXF9e8_pVbdZKseVq9rDc2y`
+- **Stack:** Laravel 12, React 19, MySQL
+
+This publicly accessible portfolio demo uses sample data. Please do not enter confidential, personal, or real business data. Demo records may be changed by other visitors.
+
 A compact billing and inventory management application for a full-stack developer portfolio.
 
 ![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
